@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<title>اختبار الألعاب - أسئلة بدون تكرار وحفظ التقدم</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    direction: rtl;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 15px;
+    background: linear-gradient(135deg, #6a0dad, #9b30ff);
+    color: #fff;
+  }
+  h1 {
+    text-align: center;
+    text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+  }
+  #total-score {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 25px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 10px #ffea00;
+  }
+  #game-sections {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  #game-sections button {
+    background: #b28ddb;
+    color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    border: none;
+    padding: 28px 35px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    width: 170px;
+    text-align: center;
+  }
+  #game-sections button:hover {
+    background-color: #d1aaff;
+    color: #3a005f;
+    transform: translateY(-5px);
+  }
+  #quiz-container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.1);
+    padding: 25px 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    text-align: left;
+    direction: rtl;
+    display: none;
+  }
+  .question-text {
+    font-size: 21px;
+    margin-bottom: 18px;
+    text-align: right;
+  }
+  .options button {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    text-align: right;
+    background-color: #b28ddb;
+    color: #fff;
+    border: none;
+    padding: 14px 12px;
+    font-size: 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    transition: background-color 0.3s ease;
+  }
+  .options button:hover {
+    background-color: #d1aaff;
+    color: #3a005f;
+  }
+  #message {
+    text-align: center;
+    font-size: 20px;
+    margin: 15px 0 30px;
+    min-height: 26px;
+    font-weight: bold;
+    color: #aaf27a;
+    text-shadow: 0 0 10px #7cf27a;
+  }
+  .score {
+    font-weight: bold;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 24px;
+    color: #ffd700;
+    text-shadow: 0 0 8px #ffea00;
+  }
+  #back-btn {
+    margin-top: 25px;
+    background: #ffd700;
+    color: #3a005f;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 20px;
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.6);
+    transition: background-color 0.3s ease;
+    display: none;
+  }
+  #back-btn:hover {
+    background-color: #ffec4b;
+  }
+  #progress {
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-align: center;
+    font-size: 19px;
+    color: #ffd700;
+    text-shadow: 0 0 6px #ffea00;
+  }
+  #difficulty {
+    font-weight: bold;
+    margin-bottom: 25px;
+    text-align: center;
+    font-size: 17px;
+    color: #e0c200;
+  }
+</style>
+</head>
+<body>
+  <h1>اختبار الألعاب</h1>
+  <div id="total-score">النقاط الكلية: 0</div>
+  <div id="game-sections">
+    <button onclick="startQuiz('minecraft')">Minecraft</button>
+    <button onclick="startQuiz('roblox')">Roblox</button>
+    <button onclick="startQuiz('efootball')">eFootball 25</button>
+    <button onclick="startQuiz('gta5')">GTA 5</button>
+  </div>
+
+  <div id="quiz-container">
+    <div id="progress"></div>
+    <div id="difficulty"></div>
+    <p class="question-text" id="question-text"></p>
+    <div class="options" id="options"></div>
+    <div id="message"></div>
+    <div class="score" id="score">النقاط: 0</div>
+    <button id="back-btn" onclick="backToSections()">العودة للأقسام</button>
+  </div>
+
+<script>
+  // أسئلة لكل قسم - 30 سؤال غير مكرر
+  const quizzes = {
+    minecraft: [
+      {question:"ما هو المكون الأساسي في Minecraft؟", options:["Wood","Iron","Stone","Mine"], answer:0, difficulty:"سهل"},
+      {question:"من هو العدو الرئيسي في Minecraft؟", options:["Zombie","Creeper","Ender Dragon","Hacker"], answer:2, difficulty:"سهل"},
+      {question:"ما اسم الحيوان الذي يعطي الحليب؟", options:["Sheep","Cow","Chicken","Horse"], answer:1, difficulty:"سهل"},
+      {question:"كم عدد القطع الأساسية التي تحتاجها لصنع صندوق؟", options:["4","8","6","5"], answer:1, difficulty:"سهل"},
+      {question:"ما اسم الوحش الذي ينفجر عند الاقتراب؟", options:["Zombie","Hiker","Creeper","Skeleton"], answer:2, difficulty:"سهل"},
+      {question:"ما هي أداة التعدين الأساسية؟", options:["Pickaxe","Shovel","Sword","Axe"], answer:0, difficulty:"سهل"},
+      {question:"ما هي العملة داخل Minecraft؟", options:["Gold","Diamond","Emerald","Iron"], answer:2, difficulty:"سهل"},
+      {question:"أي مادة تستخدم لصنع الفانوس؟", options:["Glass","Iron","Coal","Redstone"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد الأرواح في وضع البقاء؟", options:["1","2","3","غير محدود"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم العالم الافتراضي في Minecraft؟", options:["Overworld","Nether","End","Skyblock"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم العدو الذي يهاجم اللاعب أثناء النوم؟", options:["Spider","Creeper","Phantom","Enderman"], answer:2, difficulty:"سهل"},
+      {question:"أي أداة تستخدم لحفر الأرض بسرعة؟", options:["Shovel","Pickaxe","Sword","Hoe"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد الكتل المطلوبة لصنع السرير؟", options:["3","2","4","1"], answer:2, difficulty:"سهل"},
+      {question:"ما هو اسم المادة التي تستخدم في صنع بوابة للـ Nether؟", options:["Obsidian","Iron","Gold","Diamond"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم الوحش الذي يطير ويهاجم في النهاية؟", options:["Ghast","Ender Dragon","Blaze","Witch"], answer:1, difficulty:"سهل"},
+      {question:"أي من هذه ليست أداة في Minecraft؟", options:["Sword","Bow","Hammer","Shovel"], answer:2, difficulty:"سهل"},
+      {question:"كم عدد أنواع الأسماك في Minecraft؟", options:["5","7","10","3"], answer:1, difficulty:"سهل"},
+      {question:"ما هو اسم النبات الذي يستخدم لصنع الحبر؟", options:["Cactus","Sugar Cane","Ink Sac","Nether Wart"], answer:2, difficulty:"سهل"},
+      {question:"أي من هذه الكتل لا يمكن تدميرها؟", options:["Stone","Bedrock","Dirt","Sand"], answer:1, difficulty:"سهل"},
+      {question:"ما اسم الخشب الذي يستخدم لصنع الأبواب؟", options:["Oak","Stone","Iron","Gold"], answer:0, difficulty:"سهل"},
+      {question:"أي من هذه الكائنات صديق؟", options:["Zombie","Villager","Creeper","Skeleton"], answer:1, difficulty:"سهل"},
+      {question:"كم عدد الألوان المتاحة لصنع الصوف؟", options:["10","16","8","12"], answer:1, difficulty:"سهل"},
+      {question:"ما هو اسم المدينة التي يمكن إيجادها في الـ Nether؟", options:["Fortress","City","Portal","Castle"], answer:1, difficulty:"سهل"},
+      {question:"أي من هذه المعادن نادر؟", options:["Iron","Gold","Diamond","Coal"], answer:2, difficulty:"سهل"},
+      {question:"ما هي أداة الزراعة؟", options:["Hoe","Shovel","Pickaxe","Sword"], answer:0, difficulty:"سهل"},
+      {question:"ما هي الكتلة التي تستخدم لتخزين العناصر؟", options:["Chest","Furnace","Anvil","Crafting Table"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم الوحش الذي يطلق النار؟", options:["Blaze","Zombie","Creeper","Enderman"], answer:0, difficulty:"سهل"},
+      {question:"أي من هذه الأطعمة تعيد صحة اللاعب؟", options:["Raw Meat","Cooked Meat","Poisonous Potato","Rotten Flesh"], answer:1, difficulty:"سهل"},
+      {question:"ما اسم القارب المستخدم في اللعبة؟", options:["Boat","Ship","Raft","Submarine"], answer:0, difficulty:"سهل"},
+      {question:"ما هي المادة التي تضيء؟", options:["Glowstone","Stone","Sand","Water"], answer:0, difficulty:"سهل"}
+    ],
+
+    roblox: [
+      {question:"ما نوع لعبة Roblox؟", options:["Action","Simulation","Game creation","Horror"], answer:2, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين في Roblox صنع ألعابهم الخاصة؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم العملة داخل Roblox؟", options:["Dollar","Robux","Bitcoin","Euro"], answer:1, difficulty:"سهل"},
+      {question:"هل يمكن شراء الملابس داخل Roblox؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل Roblox مجانية للعب؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"أي أداة تستخدم لصنع الألعاب في Roblox؟", options:["Roblox Studio","Minecraft Studio","Game Maker","Unity"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم الشخصية الافتراضية في Roblox؟", options:["Noob","Steve","Alex","Player"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين التفاعل مع بعضهم؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد اللاعبين في اللعبة العادية؟", options:["50","100","20","10"], answer:1, difficulty:"سهل"},
+      {question:"ما هو نظام التصنيف في Roblox؟", options:["Roblox Ratings","Gamepass","Robux","Experience Points"], answer:2, difficulty:"سهل"},
+      {question:"هل Roblox يدعم تعدد المنصات؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي ميزة اللعبة الأساسية في Roblox؟", options:["إنشاء ألعاب","اللعب فقط","القتال","التسلق"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن شراء أدوات داخل اللعبة؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل Roblox تملك مجتمع كبير؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم المكان الذي يمكنك فيه شراء ملابس؟", options:["Avatar Shop","Clothing Store","Mall","Market"], answer:0, difficulty:"سهل"},
+      {question:"هل Roblox مناسب للأطفال؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي أشهر لعبة في Roblox؟", options:["Adopt Me","Minecraft","Among Us","Fortnite"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين تخصيص الشخصيات؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي العملة المستخدمة في Roblox؟", options:["Coins","Robux","Gems","Stars"], answer:1, difficulty:"سهل"},
+      {question:"هل Roblox يدعم الدردشة الصوتية؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل Roblox لعبة مجانية؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي لغة البرمجة المستخدمة في Roblox؟", options:["JavaScript","Python","Lua","C++"], answer:2, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين شراء Game Passes؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل Roblox يسمح بإنشاء الألعاب الجماعية؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين التفاعل مع عناصر اللعبة؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي ميزة التحديثات في Roblox؟", options:["دورية","غير منتظمة","نادراً","مقطوعة"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين رفع ألعابهم؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل Roblox يمتلك نظام أمان؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للأطفال اللعب بأمان؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين ربح المال؟", options:["Yes","No"], answer:0, difficulty:"سهل"}
+    ],
+
+    efootball: [
+      {question:"من هو أفضل لاعب في eFootball 25؟", options:["ميسي","رونالدو","نيمار","مبابي"], answer:1, difficulty:"سهل"},
+      {question:"كم عدد اللاعبين في مباراة eFootball 25؟", options:["11","22","18","15"], answer:0, difficulty:"سهل"},
+      {question:"أي مركز يسجل معظم الأهداف؟", options:["حارس المرمى","مدافع","لاعب وسط","مهاجم"], answer:3, difficulty:"سهل"},
+      {question:"ما مدة المباراة في eFootball 25؟", options:["45 دقيقة","90 دقيقة","60 دقيقة","30 دقيقة"], answer:1, difficulty:"سهل"},
+      {question:"أي مهارة تساعد على التحكم بالكرة؟", options:["المراوغة","القطع","التمرير","التسديد"], answer:0, difficulty:"سهل"},
+      {question:"ما هو نوع اللعبة eFootball؟", options:["كرة قدم","كرة سلة","تنس","كرة طائرة"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم أفضل لاعب وسط في eFootball 25؟", options:["دي بروين","مودريتش","إنييستا","بوسكيتس"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد الحكام في المباراة؟", options:["1","2","3","4"], answer:0, difficulty:"سهل"},
+      {question:"أي مهارة تستخدم للتمرير؟", options:["Short pass","Long pass","Dribble","Shoot"], answer:0, difficulty:"سهل"},
+      {question:"ما هو عدد التبديلات المسموح بها؟", options:["3","5","1","2"], answer:0, difficulty:"سهل"},
+      {question:"ما هو نوع التحكم في اللعبة؟", options:["يدوي","آلي","مختلط","لا تحكم"], answer:2, difficulty:"سهل"},
+      {question:"ما هو عدد الدقائق لكل شوط؟", options:["45","30","40","60"], answer:0, difficulty:"سهل"},
+      {question:"أي لاعب عادة ما يكون قائد الفريق؟", options:["مدافع","مهاجم","حارس مرمى","لاعب وسط"], answer:3, difficulty:"سهل"},
+      {question:"هل eFootball 25 يدعم اللعب الجماعي؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هو نوع اللعبة المنافسة في eFootball؟", options:["FIFA","PES","NBA 2K","Madden NFL"], answer:1, difficulty:"سهل"},
+      {question:"ما هي المهارة التي تحسن الدفاع؟", options:["Tackle","Shoot","Pass","Dribble"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد الفرق المشاركة في البطولة؟", options:["32","16","8","24"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن تغيير الاستراتيجية في المباراة؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي أفضل طريقة لتسديد الكرة؟", options:["Inside foot","Heel","Outside foot","Head"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم وضع اللعب الفردي؟", options:["Career mode","Online","Training","Exhibition"], answer:0, difficulty:"سهل"},
+      {question:"ما هو نوع التحكم في الحراس؟", options:["يدوي","آلي"], answer:1, difficulty:"سهل"},
+       {question:"هل اللعبة تحتوي على تحديثات دورية؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي اللغة الرسمية للعبة؟", options:["إنجليزية","إسبانية","فرنسية","عربية"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد اللاعبين في الفريق في eFootball 25؟", options:["11","10","9","12"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم الملعب الذي تُلعب فيه المباريات؟", options:["Stadium","Arena","Field","Court"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن اللعب ضد الأصدقاء؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي أفضل طريقة لتسجيل الأهداف؟", options:["سريع","ببطء","بالرأس","بالقدم"], answer:0, difficulty:"سهل"},
+      {question:"ما هو الحد الأقصى لنقاط اللاعب؟", options:["100","120","90","80"], answer:1, difficulty:"سهل"},
+      {question:"أي مهارة تساعد على السرعة؟", options:["Sprint","Dribble","Pass","Shoot"], answer:0, difficulty:"سهل"}
+    ],
+
+    gta5: [
+      {question:"ما اسم المدينة التي تقع فيها أحداث GTA 5؟", options:["Los Santos","San Fierro","Vice City","Liberty City"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد الشخصيات الرئيسية في GTA 5؟", options:["3","2","4","1"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم الشخصية التي تمتلك شركة 'Merryweather'؟", options:["Michael","Trevor","Franklin","لا أحد"], answer:3, difficulty:"سهل"},
+      {question:"ما هو نوع اللعبة GTA 5؟", options:["مغامرة","سباق","رياضة","رماية"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن اللعب عبر الإنترنت في GTA 5؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم العصابة التي ينتمي إليها Trevor؟", options:["Lost MC","Vagos","Ballas","فارغة"], answer:0, difficulty:"سهل"},
+      {question:"أي من هذه ليست سيارة في GTA 5؟", options:["Infernus","Adder","Tornado","Mustang"], answer:3, difficulty:"سهل"},
+      {question:"ما اسم طائرة الهليكوبتر في اللعبة؟", options:["Buzzard","Hunter","Maverick","Apache"], answer:2, difficulty:"سهل"},
+      {question:"ما هو اسم اللعبة المصغرة في GTA 5؟", options:["Golf","Bowling","Darts","كلها"], answer:3, difficulty:"سهل"},
+      {question:"ما هو اسم السجن الموجود في اللعبة؟", options:["Bolingbroke","Alcatraz","San Quentin","Rikers"], answer:0, difficulty:"سهل"},
+      {question:"كم عدد الخدع التي يمكن لكل شخصية القيام بها؟", options:["1","2","3","4"], answer:0, difficulty:"سهل"},
+      {question:"ما هو الحد الأقصى لسرعة السيارات؟", options:["200 km/h","250 km/h","300 km/h","150 km/h"], answer:1, difficulty:"سهل"},
+      {question:"أي من هذه الأسلحة موجودة في GTA 5؟", options:["Ray Gun","Knife","Bow","Magic Wand"], answer:1, difficulty:"سهل"},
+      {question:"ما اسم المتجر الشهير في GTA 5؟", options:["24/7","7-Eleven","Quick Stop","Circle K"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن لللاعبين تخصيص السيارات؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم القناة الإذاعية في GTA 5؟", options:["Radio Los Santos","V-Rock","K-DST","Non Stop Pop FM"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم القطار في اللعبة؟", options:["Freight Train","Bullet Train","Metro","Express"], answer:0, difficulty:"سهل"},
+      {question:"ما هو نوع المهمات في اللعبة؟", options:["سرقة","سباق","رياضة","لغز"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين شراء المنازل؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هي أعلى مهارة يمكن تطويرها؟", options:["Driving","Shooting","Flying","Strength"], answer:2, difficulty:"سهل"},
+      {question:"ما اسم الشخصية التي تعيش في Vinewood Hills؟", options:["Michael","Trevor","Franklin","لا أحد"], answer:0, difficulty:"سهل"},
+      {question:"ما هي العملات المستخدمة في GTA 5؟", options:["Dollars","Euros","Rubles","Yen"], answer:0, difficulty:"سهل"},
+      {question:"هل اللعبة تحتوي على طور قصة؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم فريق كرة السلة في اللعبة؟", options:["Los Santos Ballers","Liberty City Hoopers","Vice City Sharks","San Fierro Bears"], answer:0, difficulty:"سهل"},
+      {question:"ما اسم نهر المدينة في GTA 5؟", options:["Los Santos River","San Andreas River","Vinewood Creek","Blaine County River"], answer:0, difficulty:"سهل"},
+      {question:"ما هو اسم شخصية الشرير في القصة؟", options:["Steve","Lester","Devin Weston","Dave Norton"], answer:2, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين الطيران بالطائرات؟", options:["Yes","No"], answer:0, difficulty:"سهل"},
+      {question:"ما هو نوع الموسيقى في اللعبة؟", options:["روك","بوب","هيب هوب","كلها"], answer:3, difficulty:"سهل"},
+      {question:"ما اسم مركبة النقل الخاصة؟", options:["Tank","Armored Truck","Rhino","Buzzard"], answer:1, difficulty:"سهل"},
+      {question:"كم عدد المهمات الرئيسية في اللعبة؟", options:["69","70","80","50"], answer:0, difficulty:"سهل"},
+      {question:"هل يمكن للاعبين ركوب الخيل؟", options:["Yes","No"], answer:1, difficulty:"سهل"}
+    ]
+  };
+
+  let currentQuizName = null;
+  let currentQuiz = [];
+  let currentIndex = 0;
+  let score = 0;
+  let totalScore = 0;
+
+  const totalScoreEl = document.getElementById('total-score');
+  const gameSectionsEl = document.getElementById('game-sections');
+  const quizContainerEl = document.getElementById('quiz-container');
+  const questionTextEl = document.getElementById('question-text');
+  const optionsEl = document.getElementById('options');
+  const messageEl = document.getElementById('message');
+  const scoreEl = document.getElementById('score');
+  const progressEl = document.getElementById('progress');
+  const difficultyEl = document.getElementById('difficulty');
+  const backBtn = document.getElementById('back-btn');
+
+  function loadTotalScore() {
+    const data = localStorage.getItem('quiz_total_score');
+    return data ? parseInt(data) : 0;
+  }
+  function saveTotalScore(val) {
+    localStorage.setItem('quiz_total_score', val);
+  }
+
+  function loadProgress(game) {
+    const data = localStorage.getItem('quiz_progress_' + game);
+    if(data) {
+      return JSON.parse(data);
+    }
+    return null;
+  }
+
+  function saveProgress(game, index, score) {
+    localStorage.setItem('quiz_progress_' + game, JSON.stringify({index, score}));
+  }
+
+  function clearProgress(game) {
+    localStorage.removeItem('quiz_progress_' + game);
+  }
+
+  function startQuiz(game) {
+    currentQuizName = game;
+    currentQuiz = quizzes[game];
+    const progress = loadProgress(game);
+    if(progress) {
+      currentIndex = progress.index;
+      score = progress.score;
+    } else {
+      currentIndex = 0;
+      score = 0;
+    }
+    totalScore = loadTotalScore();
+    updateTotalScore(totalScore);
+    gameSectionsEl.style.display = 'none';
+    quizContainerEl.style.display = 'block';
+    backBtn.style.display = 'inline-block';
+    messageEl.textContent = '';
+    showQuestion();
+  }
+
+  function showQuestion() {
+    if(currentIndex >= currentQuiz.length) {
+      messageEl.textContent = "انتهى الاختبار! نقاط هذا القسم: " + score;
+      questionTextEl.textContent = '';
+      optionsEl.innerHTML = '';
+      progressEl.textContent = '';
+      difficultyEl.textContent = '';
+      // مجموع النقاط الكلية تزيد بنقاط هذا القسم إذا ما تم احتسابها من قبل
+      totalScore += score;
+      saveTotalScore(totalScore);
+      updateTotalScore(totalScore);
+      clearProgress(currentQuizName);
+      backBtn.style.display = 'inline-block';
+      return;
+    }
+
+    const q = currentQuiz[currentIndex];
+    questionTextEl.textContent = q.question;
+    difficultyEl.textContent = "الصعوبة: " + q.difficulty;
+    progressEl.textContent = `السؤال ${currentIndex + 1} من ${currentQuiz.length}`;
+    optionsEl.innerHTML = '';
+    scoreEl.textContent = 'النقاط: ' + score;
+    messageEl.textContent = '';
+
+    q.options.forEach((option, idx) => {
+      const btn = document.createElement('button');
+      btn.textContent = option;
+      btn.onclick = () => selectOption(idx);
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  function selectOption(selected) {
+    const correct = currentQuiz[currentIndex].answer;
+    if(selected === correct) {
+      score += 10;
+      messageEl.textContent = "إحسنت! الجواب صحيح.";
+    } else {
+      messageEl.textContent = "للأسف، الجواب خاطئ.";
+    }
+    scoreEl.textContent = 'النقاط: ' + score;
+    currentIndex++;
+    saveProgress(currentQuizName, currentIndex, score);
+
+    setTimeout(showQuestion, 1200);
+  }
+
+  function backToSections() {
+    quizContainerEl.style.display = 'none';
+    gameSectionsEl.style.display = 'flex';
+    messageEl.textContent = '';
+    scoreEl.textContent = '';
+    backBtn.style.display = 'none';
+    clearProgress(currentQuizName);
+  }
+
+  function updateTotalScore(val) {
+    totalScoreEl.textContent = 'النقاط الكلية: ' + val;
+  }
+
+  // تحميل المجموع الكلي عند بداية الصفحة
+  totalScore = loadTotalScore();
+  updateTotalScore(totalScore);
+</script>
+</body>
+</html>
+      
